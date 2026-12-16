@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   addDays,
   getDeadlineBounds,
+  getLocalDateString,
   getTaskLifecycleState,
   isValidDateString,
   isWithinDeadlineWindow,
@@ -10,6 +11,12 @@ import {
 } from '../src/dates.js';
 
 const TODAY = '2026-12-16';
+
+test('getLocalDateString respects IANA timezone independent of process TZ', () => {
+  const utcInstant = new Date('2026-12-16T19:00:00Z');
+  assert.equal(getLocalDateString(utcInstant, 'UTC'), '2026-12-16');
+  assert.equal(getLocalDateString(utcInstant, 'Asia/Kolkata'), '2026-12-17');
+});
 
 test('isValidDateString checks real calendar dates', () => {
   assert.equal(isValidDateString('2026-12-16'), true);

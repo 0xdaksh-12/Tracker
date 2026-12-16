@@ -1,13 +1,21 @@
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /**
- * Return local calendar date in YYYY-MM-DD format (respecting process.env.TZ).
+ * Return calendar date in YYYY-MM-DD format for the configured IANA timezone
+ * (supports APP_TIMEZONE for hosts like Vercel where TZ is reserved).
  */
-export function getLocalDateString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+export function getLocalDateString(
+  date = new Date(),
+  timeZone = process.env.APP_TIMEZONE || process.env.TZ || 'Asia/Kolkata'
+) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${map.year}-${map.month}-${map.day}`;
 }
 
 /**
