@@ -85,7 +85,7 @@ export function getTaskLifecycleState(taskDateStr, todayStr) {
  * Validate which fields can be modified in the current lifecycle stage.
  * - expired: nothing can be edited
  * - due_today: task and date are locked; done, what_is_done, what_is_left are editable
- * - upcoming: all fields editable (date must stay within tomorrow..+7d)
+ * - upcoming: task, date (tomorrow..+7d), what_is_done, what_is_left are editable; done is locked
  */
 export function validatePatchPermissions(taskDateStr, todayStr, updates) {
   const state = getTaskLifecycleState(taskDateStr, todayStr);
@@ -100,6 +100,15 @@ export function validatePatchPermissions(taskDateStr, todayStr, updates) {
 
   const hasDate = updates.date !== undefined;
   const hasTask = updates.task !== undefined;
+  const hasDone = updates.done !== undefined;
+
+  if (state === 'upcoming' && hasDone) {
+    return {
+      ok: false,
+      status: 409,
+      error: 'Tasks can only be marked done on their deadline day (today).',
+    };
+  }
 
   if (state === 'due_today' && (hasDate || hasTask)) {
     return {

@@ -129,7 +129,12 @@ export function createTasksRouter({ pool, masterKey, getToday = getLocalDateStri
       const taskText = normalizeText(req.body?.task, MAX_TASK_LEN).trim();
       const whatIsDone = normalizeText(req.body?.what_is_done, MAX_NOTES_LEN).trim();
       const whatIsLeft = normalizeText(req.body?.what_is_left, MAX_NOTES_LEN).trim();
-      const done = Boolean(req.body?.done);
+
+      if (req.body?.done === true) {
+        return res.status(409).json({
+          error: 'Tasks can only be marked done on their deadline day (today).',
+        });
+      }
 
       if (!taskText) {
         return res.status(400).json({ error: 'Task cannot be empty.' });
@@ -150,10 +155,10 @@ export function createTasksRouter({ pool, masterKey, getToday = getLocalDateStri
 
       const inserted = await pool.query(
         `INSERT INTO tasks (user_id, task_date, done, payload_enc, payload_iv, payload_tag)
-         VALUES ($1, $2::date, $3, $4, $5, $6)
+         VALUES ($1, $2::date, FALSE, $3, $4, $5)
          RETURNING id, user_id, task_date, done, payload_enc, payload_iv, payload_tag,
                    carried_to_task_id, carried_over_at, created_at, updated_at`,
-        [req.user.id, date, done, cipher.enc, cipher.iv, cipher.tag]
+        [req.user.id, date, cipher.enc, cipher.iv, cipher.tag]
       );
 
       return res.status(201).json({
