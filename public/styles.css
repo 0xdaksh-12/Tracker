@@ -527,6 +527,16 @@ select:focus-visible,
   cursor: default;
 }
 
+.done-cross {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--amber);
+  user-select: none;
+  cursor: default;
+}
+
 /* Carry over */
 .carry-row-actions {
   margin-top: 6px;

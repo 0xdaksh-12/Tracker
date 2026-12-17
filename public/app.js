@@ -473,29 +473,43 @@ function renderTasks() {
       taskTd.appendChild(createReadonlyText(task.task));
     }
 
-    // 3. Done
+    // 3. Done (only clickable on today's deadline; cross on missed expired tasks)
     const doneTd = document.createElement('td');
     doneTd.className = 'done-cell';
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.className = 'done-checkbox';
-    checkbox.dataset.taskId = task.id;
-    checkbox.dataset.col = 'done';
-    checkbox.checked = task.done;
-    checkbox.disabled = isExpired;
-    checkbox.setAttribute('aria-label', `Mark "${task.task}" done`);
-    checkbox.addEventListener('change', () => {
-      updateTask(task.id, { done: checkbox.checked });
-    });
-    checkbox.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        checkbox.checked = !checkbox.checked;
-        checkbox.blur();
-        updateTask(task.id, { done: checkbox.checked });
+    if (isExpired && !task.done) {
+      const cross = document.createElement('span');
+      cross.className = 'done-cross';
+      cross.textContent = '✕';
+      cross.setAttribute('aria-label', 'Not completed');
+      cross.title = 'Missed deadline';
+      doneTd.appendChild(cross);
+    } else {
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'done-checkbox';
+      checkbox.dataset.taskId = task.id;
+      checkbox.dataset.col = 'done';
+      checkbox.checked = task.done;
+      checkbox.disabled = isUpcoming || isExpired;
+      checkbox.setAttribute('aria-label', `Mark "${task.task}" done`);
+      if (isUpcoming) {
+        checkbox.title = 'Can only be marked done on the deadline day (today)';
       }
-    });
-    doneTd.appendChild(checkbox);
+      if (!checkbox.disabled) {
+        checkbox.addEventListener('change', () => {
+          updateTask(task.id, { done: checkbox.checked });
+        });
+        checkbox.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            checkbox.checked = !checkbox.checked;
+            checkbox.blur();
+            updateTask(task.id, { done: checkbox.checked });
+          }
+        });
+      }
+      doneTd.appendChild(checkbox);
+    }
 
     // 4. What is done
     const whatDoneTd = document.createElement('td');
