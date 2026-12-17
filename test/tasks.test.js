@@ -155,6 +155,30 @@ test('PATCH /api/tasks/:id locks task/date on due_today and all fields on expire
       }
     );
     assert.equal(editExpired.status, 409);
+
+    // upcoming: done cannot be toggled before deadline day
+    mockTaskDate = '2026-12-18';
+    const doneUpcoming = await fetch(
+      `${baseUrl}/api/tasks/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ done: true }),
+      }
+    );
+    assert.equal(doneUpcoming.status, 409);
+  });
+});
+
+test('POST /api/tasks rejects done=true for future tasks', async () => {
+  const { app } = createTestServer({ query: async () => ({ rows: [], rowCount: 0 }) });
+  await withServer(app, async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/tasks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ date: '2026-12-17', task: 'Future task', done: true }),
+    });
+    assert.equal(res.status, 409);
   });
 });
 
@@ -168,10 +192,10 @@ test('POST /api/tasks trims whitespace-only what_is_done and what_is_left', asyn
           id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
           user_id: params[0],
           task_date: params[1],
-          done: params[2],
-          payload_enc: params[3],
-          payload_iv: params[4],
-          payload_tag: params[5],
+          done: false,
+          payload_enc: params[2],
+          payload_iv: params[3],
+          payload_tag: params[4],
           carried_to_task_id: null,
           carried_over_at: null,
           created_at: new Date(),

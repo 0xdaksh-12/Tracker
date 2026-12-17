@@ -43,10 +43,14 @@ test('3-stage editability matrix enforces locks properly', () => {
   assert.equal(getTaskLifecycleState('2026-12-16', TODAY), 'due_today');
   assert.equal(getTaskLifecycleState('2026-12-15', TODAY), 'expired');
 
-  // Upcoming: full edit allowed if date stays within tomorrow..+7d
+  // Upcoming: task/date/notes editable if date stays within tomorrow..+7d; done is locked
   assert.equal(
-    validatePatchPermissions('2026-12-18', TODAY, { task: 'Updated', date: '2026-12-19', done: true }).ok,
+    validatePatchPermissions('2026-12-18', TODAY, { task: 'Updated', date: '2026-12-19', what_is_left: 'Next' }).ok,
     true
+  );
+  assert.equal(
+    validatePatchPermissions('2026-12-18', TODAY, { done: true }).status,
+    409
   );
   assert.equal(
     validatePatchPermissions('2026-12-18', TODAY, { date: '2026-12-16' }).ok,
